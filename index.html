@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>ماشین‌حساب و پیش‌فاکتور تصویربرداری</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1d2941;--line:#2b3852;--text:#f4f6fb;--muted:#aab5c9;--green:#43d19e;--red:#ff7c86;--blue:#8eb8ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111a2d,#090e1b 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:780px;margin:auto}.top{padding:10px 2px 18px}.eyebrow{color:var(--green);font-size:12px;font-weight:700}.top h1{font-size:23px;margin:8px 0}.top p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
+.card{background:rgba(21,29,49,.96);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 10px 30px #0002}
+.section-title{font-size:16px;font-weight:800;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:12px}.days{display:flex;align-items:center;gap:12px}.step{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:white;font-size:21px}
+#days{width:58px;text-align:center;font-size:19px;font-weight:800;background:transparent;border:0;color:white}
+.item{border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0;background:#111a2b}.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:750}.include-invoice{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap}.include-invoice input{accent-color:var(--green);width:17px;height:17px}.gift{font-size:10px;color:#071b14;background:var(--green);padding:4px 8px;border-radius:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.field input{width:100%;min-width:0;background:#0b1323;color:white;border:1px solid var(--line);border-radius:10px;padding:11px 9px;font-size:14px;outline:none}.field input:focus{border-color:var(--blue)}
+.item-total{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:12px}.item-total strong{font-size:13px;color:var(--green)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#10182a;border:1px solid var(--line);padding:13px;border-radius:13px}.metric span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:17px;line-height:1.5;overflow-wrap:anywhere}.green{color:var(--green)}.blue{color:var(--blue)}.big{font-size:22px!important}
+input[type=number]{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button.action{flex:1;min-width:130px;border:0;border-radius:12px;padding:13px;font-size:13px;font-weight:750;background:var(--green);color:#082018}button.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}button.danger{background:#48232e;color:#ffd9dd;border:1px solid #713442}
+.note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:10px}.qtybox{display:flex;align-items:center;gap:7px}.qtybtn{width:36px;height:38px;border-radius:10px;border:1px solid var(--line);background:#263653;color:white;font-size:21px}.qtynum{min-width:27px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.inline-add{display:grid;grid-template-columns:1fr 1fr;gap:9px}.inline-add .wide{grid-column:1/-1}.inline-add input{width:100%;background:#0b1323;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+@media(max-width:390px){body{padding-left:10px;padding-right:10px}.card{padding:12px}.fields{gap:8px}.field input{font-size:13px}.metric strong{font-size:15px}}
+#invoicePreview{display:none}
+#invoicePreview.active{display:block;max-width:900px;margin:12px auto;background:#fff;color:#111;border-radius:14px;padding:14px}
+.preview-actions{display:flex;gap:10px;justify-content:center;margin:0 auto 14px;max-width:900px}
+.preview-actions button{border:0;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;background:#0f766e;color:#fff}
+.preview-actions .back{background:#334155}
+.invoice-paper{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;background:#fff;padding:22px;font-size:12px}
+@media print{body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important}main{display:none!important}#invoicePreview{display:block!important;max-width:none!important;margin:0!important;padding:0!important;border-radius:0!important}.preview-actions{display:none!important}.invoice-paper{padding:0!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="eyebrow">ابزار مستقل قیمت‌گذاری</div>
+ <h1>ماشین‌حساب و پیش‌فاکتور تصویربرداری</h1>
+ <p>مبالغ با جداکننده هزارگان نمایش داده می‌شوند. اطلاعات را ذخیره کن و پیش‌فاکتور مخصوص مشتری را بدون نمایش هزینه‌ها صادر کن.</p>
+</header>
+<section class="card">
+ <div class="row">
+  <div><div class="section-title" style="margin:0">مدت پروژه</div><div class="muted">تعداد روزهای اجرا</div></div>
+  <div class="days"><button class="step" id="minusDay" aria-label="کم کردن روز">−</button><input id="days" type="text" inputmode="numeric" value="۴"><button class="step" id="plusDay" aria-label="زیاد کردن روز">+</button></div>
+ </div>
+</section>
+<section class="card">
+ <h2 class="section-title">مشخصات پیش‌فاکتور</h2>
+ <div class="fields">
+  <div class="field"><label>نام مشتری / نمایشگاه</label><input id="customer" placeholder="نام مشتری"></div>
+  <div class="field"><label>شماره پیش‌فاکتور</label><input id="invoiceNo" placeholder="مثلاً ۱۴۰۵-۰۰۱"></div>
+  <div class="field"><label>تاریخ</label><input id="invoiceDate" placeholder="تاریخ صدور"></div>
+  <div class="field"><label>نام صادرکننده</label><input id="issuer" placeholder="نام شما / مجموعه"></div>
+ </div>
+</section>
+<section class="card">
+ <h2 class="section-title">تجهیزات و عوامل اجرایی</h2>
+ <div class="muted">تعداد فقط با دکمه مثبت و منفی تغییر می‌کند. نرخ‌ها برای هر روز هستند.</div>
+ <div id="items"></div>
+ <div class="actions"><button class="action secondary" id="showAdd">＋ افزودن ردیف دستی</button></div>
+ <div id="addPanel" style="display:none;margin-top:12px">
+  <div class="inline-add">
+   <input class="wide" id="newName" placeholder="نام تجهیز یا خدمت">
+   <input id="newCost" inputmode="numeric" placeholder="هزینه روزانه (تومان)">
+   <input id="newPrice" inputmode="numeric" placeholder="قیمت فروش روزانه (تومان)">
+   <button class="action wide" id="addItem">افزودن به لیست</button>
+  </div>
+ </div>
+</section>
+<section class="card">
+ <h2 class="section-title">کارگردانی و مدیریت پروژه</h2>
+ <div class="field"><label for="management">قیمت فروش روزانه کارگردانی و مدیریت پروژه (تومان)</label><input id="management" inputmode="numeric" value="۲٬۵۵۰٬۰۰۰"></div>
+ <div class="note">این مبلغ به فروش اضافه می‌شود و هزینه مستقیم جداگانه‌ای برای آن ثبت نشده است. در صورت نیاز مبلغ را تغییر بده.</div>
+</section>
+<section class="card">
+ <h2 class="section-title">خلاصه مالی داخلی</h2>
+ <div class="summary-grid">
+  <div class="metric"><span>جمع فروش روزانه</span><strong class="big green" id="dailySales">۲۵٬۰۰۰٬۰۰۰</strong></div>
+  <div class="metric"><span>جمع فروش کل پروژه</span><strong class="big blue" id="totalSales">۱۰۰٬۰۰۰٬۰۰۰</strong></div>
+  <div class="metric"><span>هزینه روزانه</span><strong id="dailyCost">۱۶٬۳۰۰٬۰۰۰</strong></div>
+  <div class="metric"><span>هزینه کل پروژه</span><strong id="totalCost">۶۵٬۲۰۰٬۰۰۰</strong></div>
+  <div class="metric"><span>سود روزانه</span><strong class="green" id="dailyProfit">۸٬۷۰۰٬۰۰۰</strong></div>
+  <div class="metric"><span>سود کل پروژه</span><strong class="big green" id="totalProfit">۳۴٬۸۰۰٬۰۰۰</strong></div>
+ </div>
+ <div class="actions">
+  <button class="action" id="save">ذخیره اطلاعات</button>
+  <button class="action secondary" id="load">بازیابی ذخیره</button>
+  <button class="action secondary" id="copy">کپی گزارش داخلی</button>
+ </div>
+ <div class="actions"><button class="action" id="invoice">صدور پیش‌فاکتور PDF</button><button class="action danger" id="reset">بازنشانی کامل</button></div>
+ <div class="note" id="saveStatus">ذخیره اطلاعات در حافظه همین مرورگر انجام می‌شود. برای اطمینان، گاهی گزارش را هم کپی یا پیش‌فاکتور را PDF کن.</div>
+</section>
+</main>
+<section id="invoicePreview"></section>
+<script>
+const defaults=[
+ {name:"گیمبال DJI Ronin",cost:1000000,price:1500000,qty:1,include:true},
+ {name:"دوربین Sony Alpha 7",cost:2000000,price:3000000,qty:1,include:true},
+ {name:"DJI Osmo Pocket",cost:800000,price:0,qty:1,gift:true,include:true},
+ {name:"DJI Osmo Nano",cost:1000000,price:0,qty:1,gift:true,include:true},
+ {name:"GoPro 11",cost:500000,price:0,qty:1,gift:true,include:true},
+ {name:"FPV با خلبان",cost:8000000,price:10000000,qty:1,include:true},
+ {name:"فیلم‌بردار",cost:2000000,price:3000000,qty:1,include:true},
+ {name:"ادیتور",cost:1000000,price:1500000,qty:1,include:true}
+];
+let data=defaults.map(x=>({...x}));
+const fa=n=>Math.round(Number(n)||0).toLocaleString("fa-IR");
+const toman=n=>fa(n)+" تومان";
+const parseNum=v=>Number(String(v??"").replace(/[٬,،\s۰-۹]/g,c=>({"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٬":"","،":",",",":""," ":""}[c]??c)))||0;
+const $=id=>document.getElementById(id);
+function getDays(){return Math.max(1,Math.floor(parseNum($("days").value)||1))}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderItems(){
+ $("items").innerHTML=data.map((x,i)=>`
+ <div class="item" data-index="${i}">
+  <div class="item-head"><span>${safe(x.name)}</span><span style="display:flex;gap:7px;align-items:center"><label class="include-invoice"><input type="checkbox" data-i="${i}" data-k="include" ${x.include!==false?'checked':''}> در پیش‌فاکتور</label>${x.gift?'<span class="gift">هدیه به مشتری</span>':''}${x.custom?'<button class="qtybtn remove" data-i="${i}" title="حذف ردیف">×</button>':''}</span></div>
+  <div class="fields">
+   <div class="field"><label>تعداد</label><div class="qtybox"><button class="qtybtn" data-i="${i}" data-d="-1">−</button><span class="qtynum">${fa(x.qty)}</span><button class="qtybtn" data-i="${i}" data-d="1">+</button></div></div>
+   <div class="field"><label>هزینه هر واحد در روز (تومان)</label><input inputmode="numeric" value="${fa(x.cost)}" data-i="${i}" data-k="cost"></div>
+   <div class="field"><label>قیمت فروش هر واحد در روز (تومان)</label><input inputmode="numeric" value="${fa(x.price)}" data-i="${i}" data-k="price"></div>
+   <div class="field"><label>جمع فروش روزانه این ردیف</label><input readonly value="${toman(x.qty*x.price)}"></div>
+  </div>
+  <div class="item-total"><span>هزینه کل این ردیف برای پروژه</span><strong>${toman(x.qty*x.cost*getDays())}</strong></div>
+ </div>`).join("");
+}
+function calculate(){
+ const days=getDays(),dc=data.reduce((s,x)=>s+x.qty*x.cost,0),ds=data.reduce((s,x)=>s+x.qty*x.price,0)+parseNum($("management").value);
+ $("dailySales").textContent=toman(ds);$("totalSales").textContent=toman(ds*days);
+ $("dailyCost").textContent=toman(dc);$("totalCost").textContent=toman(dc*days);
+ $("dailyProfit").textContent=toman(ds-dc);$("totalProfit").textContent=toman((ds-dc)*days);
+ document.querySelectorAll(".item").forEach((el,i)=>{
+  const ro=el.querySelector('input[readonly]');if(ro)ro.value=toman(data[i].qty*data[i].price);
+  const total=el.querySelector(".item-total strong");if(total)total.textContent=toman(data[i].qty*data[i].cost*days);
+ });
+}
+function refresh(){renderItems();calculate()}
+$("items").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const i=Number(b.dataset.i);
+ if(b.classList.contains("remove")){data.splice(i,1);refresh();return}
+ if(b.dataset.d){data[i].qty=Math.max(0,data[i].qty+Number(b.dataset.d));refresh()}
+});
+$("items").addEventListener("change",e=>{
+ const t=e.target;if(!t.matches("input[data-i]"))return;
+ const i=Number(t.dataset.i),k=t.dataset.k;if(k==="include"){data[i].include=t.checked;return}data[i][k]=Math.max(0,parseNum(t.value));t.value=fa(data[i][k]);calculate();
+});
+$("items").addEventListener("focusout",e=>{if(e.target.matches("input[data-i]")){const i=Number(e.target.dataset.i),k=e.target.dataset.k;e.target.value=fa(data[i][k])}});
+$("days").addEventListener("change",()=>{$("days").value=fa(getDays());calculate()});
+$("plusDay").onclick=()=>{$("days").value=fa(getDays()+1);calculate()};
+$("minusDay").onclick=()=>{$("days").value=fa(Math.max(1,getDays()-1));calculate()};
+$("management").addEventListener("change",()=>{$("management").value=fa(parseNum($("management").value));calculate()});
+$("showAdd").onclick=()=>{$("addPanel").style.display=$("addPanel").style.display==="none"?"block":"none"};
+$("addItem").onclick=()=>{
+ const name=$("newName").value.trim();if(!name){$("newName").focus();return}
+ data.push({name,cost:parseNum($("newCost").value),price:parseNum($("newPrice").value),qty:1,custom:true,include:true});
+ $("newName").value="";$("newCost").value="";$("newPrice").value="";refresh();$("addPanel").style.display="none";
+};
+function state(){return {data,days:getDays(),management:parseNum($("management").value),customer:$("customer").value,invoiceNo:$("invoiceNo").value,invoiceDate:$("invoiceDate").value,issuer:$("issuer").value}}
+function applyState(s){
+ if(!s)return;data=Array.isArray(s.data)?s.data.map(x=>({...x,include:x.include!==false})):defaults.map(x=>({...x}));
+ $("days").value=fa(s.days||4);$("management").value=fa(s.management??2550000);
+ $("customer").value=s.customer||"";$("invoiceNo").value=s.invoiceNo||"";$("invoiceDate").value=s.invoiceDate||"";$("issuer").value=s.issuer||"";refresh();
+}
+$("save").onclick=()=>{try{localStorage.setItem("tasvirPricingV2",JSON.stringify(state()));$("saveStatus").textContent="اطلاعات با موفقیت روی همین دستگاه ذخیره شد ✓"}catch(e){$("saveStatus").textContent="ذخیره‌سازی در این مرورگر در دسترس نیست."}};
+$("load").onclick=()=>{try{const s=localStorage.getItem("tasvirPricingV2");if(s){applyState(JSON.parse(s));$("saveStatus").textContent="آخرین اطلاعات ذخیره‌شده بازیابی شد ✓"}else $("saveStatus").textContent="هنوز اطلاعاتی ذخیره نشده است."}catch(e){$("saveStatus").textContent="بازیابی اطلاعات ناموفق بود."}};
+$("reset").onclick=()=>{if(!confirm("همه اطلاعات فعلی پاک و مقادیر اولیه جایگزین شوند؟"))return;data=defaults.map(x=>({...x}));$("days").value="۴";$("management").value="۲٬۵۵۰٬۰۰۰";["customer","invoiceNo","invoiceDate","issuer"].forEach(id=>$(id).value="");refresh();};
+function makeInvoice(){
+ const days=getDays(),rows=data.filter(x=>x.qty>0 && x.include!==false).map(x=>({name:x.name,qty:x.qty,unit:x.price,total:x.qty*x.price*days,gift:x.price===0}));
+ const management=parseNum($("management").value)*days;
+ const total=rows.reduce((s,x)=>s+x.total,0)+management;
+ const invoiceRows=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${safe(x.name)}</td><td>${fa(x.qty)}</td><td>${x.gift?'رایگان و هدیه':fa(x.unit)}</td><td>${x.gift?'رایگان و هدیه':fa(x.total)}</td></tr>`).join("");
+ $("invoicePreview").innerHTML=`<div class="preview-actions"><button type="button" id="printInvoice">چاپ / ذخیره PDF</button><button type="button" class="back" id="backInvoice">بازگشت به ویرایش</button></div><div class="invoice-paper"><div class="invhead"><div><h1>پیش‌فاکتور خدمات تصویربرداری</h1><p>ارائه خدمات تصویربرداری و تولید محتوای نمایشگاهی</p></div><div class="invmeta"><p>شماره: ${safe($("invoiceNo").value||"---")}</p><p>تاریخ: ${safe($("invoiceDate").value||"---")}</p></div></div><p><b>مشتری:</b> ${safe($("customer").value||"---")}</p><p><b>صادرکننده:</b> ${safe($("issuer").value||"---")}</p><p><b>مدت اجرا:</b> ${fa(days)} روز</p><table><thead><tr><th>ردیف</th><th>شرح خدمات</th><th>تعداد</th><th>مبلغ واحد (تومان)</th><th>مبلغ کل (تومان)</th></tr></thead><tbody>${invoiceRows}<tr><td>${rows.length+1}</td><td>کارگردانی و مدیریت پروژه</td><td>${fa(days)} روز</td><td>${management===0?'رایگان و هدیه':fa(parseNum($("management").value))}</td><td>${management===0?'رایگان و هدیه':fa(management)}</td></tr></tbody><tfoot><tr><th colspan="4">جمع کل پیش‌فاکتور</th><th>${fa(total)} تومان</th></tr></tfoot></table><p class="terms">* مبالغ به تومان است. موارد با مبلغ صفر به‌عنوان «رایگان و هدیه» درج شده‌اند.<br>* زمان‌بندی، محدوده خدمات و شرایط تحویل طبق توافق طرفین خواهد بود.</p><div class="sign"><span>مهر و امضای صادرکننده</span><span>تأیید مشتری</span></div></div>`;
+ $("invoicePreview").classList.add("active");
+ document.querySelector("main").style.display="none";
+ $("printInvoice").onclick=()=>window.print();
+ $("backInvoice").onclick=()=>{$("invoicePreview").classList.remove("active");document.querySelector("main").style.display="block"};
+}
+$("invoice").onclick=makeInvoice;
+$("copy").onclick=async()=>{
+ const days=getDays(),dc=data.reduce((s,x)=>s+x.qty*x.cost,0),ds=data.reduce((s,x)=>s+x.qty*x.price,0)+parseNum($("management").value);
+ const report=["گزارش داخلی پروژه تصویربرداری","مدت پروژه: "+fa(days)+" روز","",...data.map(x=>`${x.name}: تعداد ${fa(x.qty)} | هزینه روزانه ${toman(x.cost)} | فروش روزانه ${toman(x.price)} | جمع فروش روزانه ${toman(x.qty*x.price)}`),"کارگردانی و مدیریت روزانه: "+toman(parseNum($("management").value)),"",`جمع فروش روزانه: ${toman(ds)}`,`جمع فروش کل: ${toman(ds*days)}`,`هزینه روزانه: ${toman(dc)}`,`هزینه کل: ${toman(dc*days)}`,`سود روزانه: ${toman(ds-dc)}`,`سود کل: ${toman((ds-dc)*days)}`].join("\n");
+ try{await navigator.clipboard.writeText(report);$("copy").textContent="گزارش کپی شد ✓"}catch(e){const ta=document.createElement("textarea");ta.value=report;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();$("copy").textContent="گزارش کپی شد ✓"}setTimeout(()=>$("copy").textContent="کپی گزارش داخلی",1800);
+};
+try{const s=localStorage.getItem("tasvirPricingV2");if(s)applyState(JSON.parse(s));else refresh()}catch(e){refresh()}
+</script>
+</body></html>
